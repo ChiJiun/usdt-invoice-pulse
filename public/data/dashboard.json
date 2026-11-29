@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-28T16:56:04+08:00",
-  "local_date": "2026-11-28",
+  "generated_at": "2026-11-29T16:49:20+08:00",
+  "local_date": "2026-11-29",
   "timezone": "Asia/Taipei",
   "mode": "live",
   "strategy": "fee_target",
@@ -8,7 +8,7 @@
     "exchanges_total": 2,
     "target_eligible": 2,
     "pending_invoice_checks": 118,
-    "total_filled_usdt": "1207.5364",
+    "total_filled_usdt": "1225.1624",
     "today_trades": 2,
     "yesterday_invoices_issued": 0
   },
@@ -20,7 +20,7 @@
       "accent": "#2f6bff",
       "minimum_usdt": "1",
       "minimum_twd": null,
-      "planned_usdt": "7.6072",
+      "planned_usdt": "7.606",
       "fee_target_twd": "0.5",
       "fee_rate": "0.002",
       "turnover_target_twd": "250",
@@ -51,6 +51,64 @@
     }
   ],
   "events": [
+    {
+      "exchange": "bitopro",
+      "exchange_name": "BitoPro",
+      "status": "filled",
+      "side": "buy",
+      "execution_type": "spot",
+      "requested_usdt": "7.606",
+      "filled_usdt": "7.606",
+      "avg_price_twd": "33.039",
+      "invoice_status": "pending_confirmation",
+      "message": "買入：訂單已全數成交；等待電子發票開立通知",
+      "mode": "live",
+      "occurred_at": "2026-11-29T16:49:25+08:00",
+      "fee_target_twd": "0.5",
+      "estimated_fee_twd": "0.502589268",
+      "actual_fee": "0.015212",
+      "fee_currency": "usdt",
+      "actual_fees": [
+        {
+          "amount": "0.015212",
+          "currency": "usdt"
+        }
+      ],
+      "fee_complete": true,
+      "fee_source": "order",
+      "actual_fee_twd": null,
+      "id": "3406888e9921771b",
+      "date": "2026-11-29"
+    },
+    {
+      "exchange": "max",
+      "exchange_name": "MAX Exchange",
+      "status": "filled",
+      "side": "buy",
+      "execution_type": "spot",
+      "requested_usdt": "19.02",
+      "filled_usdt": "19.02",
+      "avg_price_twd": "33.03601472134595162986330179",
+      "invoice_status": "pending_confirmation",
+      "message": "買入已全數成交；發票待實際開立確認",
+      "mode": "live",
+      "occurred_at": "2026-11-29T16:49:30+08:00",
+      "fee_target_twd": "1",
+      "estimated_fee_twd": "1.005352",
+      "actual_fee": "0.030432",
+      "fee_currency": "usdt",
+      "actual_fees": [
+        {
+          "amount": "0.030432",
+          "currency": "usdt"
+        }
+      ],
+      "fee_complete": true,
+      "fee_source": "order_trades",
+      "actual_fee_twd": null,
+      "id": "623f70204920c8e8",
+      "date": "2026-11-29"
+    },
     {
       "exchange": "bitopro",
       "exchange_name": "BitoPro",
@@ -4559,43 +4617,11 @@
       "occurred_at": "2026-09-01T14:16:06+08:00",
       "id": "6f0469556befe2e0",
       "date": "2026-09-01"
-    },
-    {
-      "exchange": "bitopro",
-      "exchange_name": "BitoPro",
-      "status": "filled",
-      "side": "buy",
-      "execution_type": "spot",
-      "requested_usdt": "1",
-      "filled_usdt": "1",
-      "avg_price_twd": "31.79",
-      "invoice_status": "pending_confirmation",
-      "message": "買入：訂單已全數成交；等待電子發票開立通知",
-      "mode": "live",
-      "occurred_at": "2026-08-31T15:03:46+08:00",
-      "id": "251a8b21bf28af93",
-      "date": "2026-08-31"
-    },
-    {
-      "exchange": "max",
-      "exchange_name": "MAX Exchange",
-      "status": "filled",
-      "side": "buy",
-      "execution_type": "spot",
-      "requested_usdt": "8",
-      "filled_usdt": "8",
-      "avg_price_twd": "31.789",
-      "invoice_status": "pending_confirmation",
-      "message": "買入：訂單已全數成交；等待電子發票開立通知",
-      "mode": "live",
-      "occurred_at": "2026-08-31T15:03:51+08:00",
-      "id": "7e274069858015e7",
-      "date": "2026-08-31"
     }
   ],
   "daily_status": {
-    "today_date": "2026-11-28",
-    "yesterday_date": "2026-11-27",
+    "today_date": "2026-11-29",
+    "yesterday_date": "2026-11-28",
     "exchanges": [
       {
         "exchange": "bitopro",
@@ -4606,7 +4632,7 @@
           "status": "filled",
           "side": "buy",
           "execution_type": "spot",
-          "filled_usdt": "7.6072",
+          "filled_usdt": "7.606",
           "message": "買入：訂單已全數成交；等待電子發票開立通知",
           "source": "live_record"
         },
