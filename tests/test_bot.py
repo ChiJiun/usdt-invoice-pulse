@@ -17,7 +17,7 @@ from bot.exchanges.bitopro import BitoProAdapter
 from bot.exchanges.max_exchange import MaxAdapter
 from bot.fees import fee_amount, fee_fields
 from bot.runner import (
-    TAIPEI, existing_live_record, make_duplicate_result, normalize_invoice_records,
+    TAIPEI, existing_live_record, main, make_duplicate_result, normalize_invoice_records,
     parse_args, read_json, refreshed_exchange_status, run_all, safe_public_url, write_json,
 )
 from bot.trading import choose_trade_side, fee_quote_target, fee_target_quantity
@@ -508,6 +508,53 @@ class DashboardPolicyTests(unittest.TestCase):
         with patch("bot.runner.BitoProAdapter") as constructor, self.assertRaises(ValueError):
             run_all(settings(), live=True)
         constructor.assert_not_called()
+
+    def test_dashboard_publishes_fee_assessments_for_new_and_carried_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            configured = self.configured(directory)
+            write_json(configured.dashboard_path, {"events": [{
+                "id": "old-max", "date": "2024-05-01", "exchange": "max",
+                "mode": "live", "status": "filled", "execution_type": "spot",
+                "actual_fee": "0.01", "fee_currency": "usdt", "avg_price_twd": "32.25",
+            }]})
+            http = FakeHttp(fee="0.51", fee_currency="twd")
+            with patch("bot.runner.BitoProAdapter", return_value=BitoProAdapter(configured, http)), patch(
+                "bot.exchanges.bitopro.time.sleep"
+            ):
+                report = run_all(configured, live=True)
+            persisted = read_json(configured.dashboard_path, {})["events"]
+            self.assertEqual(persisted, report["events"])
+            self.assertEqual(
+                {event["exchange"]: (event["invoice_fee_status"], event["invoice_fee_reference_twd"])
+                 for event in persisted},
+                {"bitopro": ("reached", "0.51"), "max": ("below", "0.3225")},
+            )
+
+    def test_refresh_recalculates_stale_fee_assessments_in_saved_dashboard(self):
+        with tempfile.TemporaryDirectory() as directory:
+            configured = self.configured(directory)
+            stale = {
+                "exchange": "bitopro", "date": "2024-05-01", "mode": "live", "status": "filled",
+                "invoice_fee_status": "reached", "invoice_fee_reference_twd": "1",
+            }
+            write_json(configured.dashboard_path, {"events": [
+                {**stale, "id": "no-fee", "estimated_fee_twd": "2"},
+                {**stale, "id": "token", "date": "2024-05-02", "fee_complete": True,
+                 "actual_fees": [{"amount": "0.7", "currency": "bito"}]},
+                {**stale, "id": "skipped", "date": "2024-05-03", "status": "skipped"},
+            ]})
+            with patch("bot.runner.Settings.from_env", return_value=configured), patch(
+                "bot.http.HttpClient.request_json"
+            ) as request, patch("builtins.print"):
+                self.assertEqual(main(["--refresh"]), 0)
+            request.assert_not_called()
+            persisted = read_json(configured.dashboard_path, {})["events"]
+            self.assertEqual(
+                {event["id"]: (event["invoice_fee_status"], event["invoice_fee_reference_twd"])
+                 for event in persisted},
+                {"no-fee": ("pending", None), "token": ("pending_platform_token", None),
+                 "skipped": (None, None)},
+            )
 
     def test_disabled_max_keeps_history_and_never_calls_private_api(self):
         with tempfile.TemporaryDirectory() as directory:

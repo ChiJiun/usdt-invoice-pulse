@@ -238,8 +238,26 @@ function ExchangeCard({
   );
 }
 
+function invoiceFeeNote(event: RunEvent) {
+  switch (event.invoice_fee_status) {
+    case "reached":
+      return "本筆參考值達 NT$0.50 門檻。票面金額以交易所每日結算為準。";
+    case "below":
+      return event.exchange === "bitopro"
+        ? "本筆參考值低於 NT$0.50。若當日合計仍低於門檻，BitoPro 發票可能為 0 元。"
+        : "本筆參考值低於 NT$0.50。若當日合計仍低於門檻，MAX 可能不開立發票。";
+    case "pending_platform_token":
+      return "本筆含平台幣手續費，折抵後金額與結算匯率待核對。";
+    case "pending":
+      return "本筆實收手續費的新臺幣等值待核對。";
+    default:
+      return event.invoice_fee_note;
+  }
+}
+
 function EventRow({ event }: { event: RunEvent }) {
   const hasTrade = event.mode === "live" && ["filled", "partial"].includes(event.status);
+  const feeNote = invoiceFeeNote(event);
   const sourceLabels: Record<string, string> = {
     order: "訂單總計", order_trades: "撮合彙總", trade: "單筆撮合", convert: "閃兌紀錄",
   };
@@ -294,7 +312,10 @@ function EventRow({ event }: { event: RunEvent }) {
       <td>
         <div className="table-primary">{executionLabels[event.execution_type]}</div>
         <div className="table-secondary">{invoiceLabels[event.invoice_status]}</div>
-        {event.invoice_fee_note && <div className="table-secondary">{event.invoice_fee_note}</div>}
+        {event.invoice_fee_reference_twd != null && (
+          <div className="table-secondary">實收手續費參考折算 NT$ {event.invoice_fee_reference_twd}</div>
+        )}
+        {feeNote && <div className="table-secondary">{feeNote}</div>}
       </td>
       <td className="message-cell">{event.message}</td>
     </tr>

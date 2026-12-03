@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from bot.config import Settings
 from bot.exchanges import BitoProAdapter, MaxAdapter
-from bot.fees import invoice_fee_note
+from bot.fees import invoice_fee_fields
 from bot.models import RunResult, decimal_text
 
 
@@ -416,7 +416,8 @@ def run_all(
     ]
     events = events[:MAX_EVENTS]
     for event in events:
-        event["invoice_fee_note"] = invoice_fee_note(event)
+        event.pop("invoice_fee_note", None)
+        event.update(invoice_fee_fields(event))
 
     today_status = {result.exchange: result.status for result in results}
     existing_exchange_statuses = {
