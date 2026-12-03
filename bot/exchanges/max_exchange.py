@@ -13,7 +13,7 @@ from bot.models import decimal_text
 from bot.fees import fee_amount, fee_fields
 from bot.trading import choose_trade_side, fee_target_quantity, quantity_step
 
-from .base import ExchangeAdapter
+from .base import ExchangeAdapter, positive_decimal
 
 
 class MaxAdapter(ExchangeAdapter):
@@ -169,19 +169,22 @@ class MaxAdapter(ExchangeAdapter):
         raw_side = str(trade.get("side", "")).lower()
         side = "buy" if raw_side == "bid" else "sell" if raw_side == "ask" else "none"
         filled = Decimal(str(trade.get("volume", "0")))
-        funds = Decimal(str(trade.get("funds", "0")))
-        price = Decimal(str(trade.get("price", "0")))
-        if not price and filled > 0:
+        funds = positive_decimal(trade.get("funds"))
+        price = positive_decimal(trade.get("price"))
+        if price is None and funds is not None and filled > 0:
             price = funds / filled
         fees = fee_fields([trade], currency_key="fee_currency", source="trade", complete=False)
         if trade.get("order_id"):
             try:
                 rows = self._order_trades(order_id=str(trade["order_id"]))
                 volume = sum((Decimal(str(row.get("volume", "0"))) for row in rows), Decimal("0"))
-                quote = sum((Decimal(str(row.get("funds", "0"))) for row in rows), Decimal("0"))
                 if volume >= filled:
+                    quote_amounts = [fee_amount(row.get("funds")) or Decimal("0") for row in rows]
+                    if quote_amounts and min(quote_amounts) > 0:
+                        price = sum(quote_amounts) / volume
+                    elif volume > filled:
+                        price = None
                     filled = volume
-                    price = quote / volume if quote > 0 else price
                     fees = self._trade_fees(rows)
             except Exception:
                 pass
@@ -367,14 +370,14 @@ class MaxAdapter(ExchangeAdapter):
             )
 
         executed = Decimal(detail.get("executed_volume", "0"))
-        average = Decimal(detail.get("avg_price", "0")) or ask
+        average = positive_decimal(detail.get("avg_price"))
         status = "filled" if executed >= target else "partial" if executed > 0 else "failed"
         message = (
             "買入已全數成交；發票待實際開立確認"
             if status == "filled"
             else "IOC 買單未完整成交；未成交部分不留掛單、不自動補單，請至 MAX 核對"
         )
-        estimated_fee = executed * average * self.fee_rate
+        estimated_fee = executed * (average or ask) * self.fee_rate
         if executed > 0 and estimated_fee < self.fee_target_twd:
             message += "；預估費用未達目標"
         fees = fee_fields([], currency_key="fee_currency", source="order_trades")

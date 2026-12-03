@@ -238,8 +238,26 @@ function ExchangeCard({
   );
 }
 
+function invoiceFeeNote(event: RunEvent) {
+  switch (event.invoice_fee_status) {
+    case "reached":
+      return "本筆參考值達 NT$0.50 門檻。票面金額以交易所每日結算為準。";
+    case "below":
+      return event.exchange === "bitopro"
+        ? "本筆參考值低於 NT$0.50。若當日合計仍低於門檻，BitoPro 發票可能為 0 元。"
+        : "本筆參考值低於 NT$0.50。若當日合計仍低於門檻，MAX 可能不開立發票。";
+    case "pending_platform_token":
+      return "本筆含平台幣手續費，折抵後金額與結算匯率待核對。";
+    case "pending":
+      return "本筆實收手續費的新臺幣等值待核對。";
+    default:
+      return event.invoice_fee_note;
+  }
+}
+
 function EventRow({ event }: { event: RunEvent }) {
   const hasTrade = event.mode === "live" && ["filled", "partial"].includes(event.status);
+  const feeNote = invoiceFeeNote(event);
   const sourceLabels: Record<string, string> = {
     order: "訂單總計", order_trades: "撮合彙總", trade: "單筆撮合", convert: "閃兌紀錄",
   };
@@ -294,6 +312,10 @@ function EventRow({ event }: { event: RunEvent }) {
       <td>
         <div className="table-primary">{executionLabels[event.execution_type]}</div>
         <div className="table-secondary">{invoiceLabels[event.invoice_status]}</div>
+        {event.invoice_fee_reference_twd != null && (
+          <div className="table-secondary">實收手續費參考折算 NT$ {event.invoice_fee_reference_twd}</div>
+        )}
+        {feeNote && <div className="table-secondary">{feeNote}</div>}
       </td>
       <td className="message-cell">{event.message}</td>
     </tr>
@@ -349,7 +371,7 @@ function DailyPulseRow({ row }: { row: DailyExchangeStatus }) {
           {invoice.status === "confirmed" ? invoiceDetail || "已確認開立" : invoiceLabels[invoice.status]}
         </strong>
         <p>{invoice.note}</p>
-        {invoice.amount_twd !== null && Number(invoice.amount_twd) === 0 && (
+        {invoice.status === "confirmed" && invoice.amount_twd && Number(invoice.amount_twd) === 0 && (
           <small>已開立 0 元發票，但不可兌獎。</small>
         )}
         <div className="daily-links">
@@ -383,7 +405,7 @@ function InvoiceRecordCard({ record }: { record: InvoiceRecord }) {
         {record.amount_twd ? ` · NT$ ${formatNumber(record.amount_twd, 2)}` : ""}
       </p>
       <small>{record.note ?? (record.checked_at ? `最後確認 ${formatTime(record.checked_at)}` : "尚無備註")}</small>
-      {record.amount_twd !== null && Number(record.amount_twd) === 0 && (
+      {record.status === "confirmed" && record.amount_twd && Number(record.amount_twd) === 0 && (
         <small>0 元發票不可兌獎。</small>
       )}
       {record.detail_url && (
@@ -460,7 +482,7 @@ function App() {
             <p className="kicker"><span>DAILY</span> · USDT RECEIPT PULSE</p>
             <h1>今天有沒有成交，<br /><em>昨天有沒有開票。</em></h1>
             <p className="hero-lead">
-              只做 USDT/TWD。BitoPro 以約 0.5 元費用為目標，依餘額買入或賣出；MAX 以約 1 元為目標，只在 TWD 足夠時買入。每日最多一次，成交與開票分開核對。
+              只做 USDT/TWD。BitoPro 依餘額買入或賣出，MAX 只在 TWD 足夠時買入。兩家交易所分別按日結算手續費並計算發票金額。
             </p>
           </div>
 

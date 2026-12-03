@@ -57,6 +57,9 @@ export interface RunEvent {
   fee_source: string | null;
   actual_fee_twd: string | null;
   invoice_status: InvoiceStatus;
+  invoice_fee_status?: "reached" | "below" | "pending" | "pending_platform_token" | null;
+  invoice_fee_reference_twd?: string | null;
+  invoice_fee_note?: string | null;
   message: string;
   mode: "dry_run" | "live";
 }

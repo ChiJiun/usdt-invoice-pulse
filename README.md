@@ -30,13 +30,13 @@ BitoPro 保守參考價為買一價扣除價格緩衝後的賣出限價；MAX �
 
 因此 MAX 有 NT$625 不一定足夠：還要支付數量向上取整、價格及費用緩衝；不足時 Dashboard 會顯示實際可用 TWD 與計畫需求。
 
-### 費率與發票不能混為一談
+### 從成交手續費核對發票
 
-- 預設採一般 taker 費率：BitoPro 0.2%、MAX 0.16%。VIP、推薦／代幣折扣可能改變費率，請設定符合自己帳戶的有效費率。
-- 有效費率由環境變數提供，程式不會自動偵測會員折扣；費率填高會讓成交額不足，填低則會交易較多本金。
-- 若有代幣抵扣，原幣手續費不一定可算進 TWD 發票。不要只調整費率就認定可開票，需向交易所確認或關閉抵扣。
-- NT$0.5 是費用目標，不會被程式擅自改成 1 元發票。是否四捨五入、彙總及何時開立，以交易所實際發票為準。
-- Dashboard 的「實收」僅採 API 原始費用與幣種；USDT／BITO 費用不冒充 TWD。缺資料就標示待核對，歷史紀錄不回填猜測費用。
+- **BitoPro** 按日彙總交易，發票明細可顯示至小數第七位，票面金額四捨五入。若當日結算的台幣金額為 NT$0.50，按此規則票面為 NT$1。機器人以 NT$0.50 規劃單筆交易，實際成交量、費率或開票換算匯率都可能使結算金額低於門檻。官方開票說明未列出 USDT 或 BITO 的開票換算匯率。[BitoPro 開票說明](https://support.bitopro.com/hc/zh-tw/articles/360001517911)
+- **MAX** 按日結算，加總多筆撮合的實收手續費。虛擬資產手續費（含 MAX Token 折抵）按當下匯率折算新台幣，四捨五入達 NT$1 即開票。預設以 NT$1 規劃，在 0.16% 費率下約需成交 NT$625。若將 `MAX_FEE_TWD_TARGET` 設為 `0.5`，成交額目標約降至 NT$312.50，距離開票門檻的餘裕也隨之縮小。[MAX 開票說明](https://support.maicoin.com/zh-TW/support/solutions/articles/32000021074)
+- 請依帳戶等級、成交方式與實際折抵情形填入有效費率。以 BitoPro 官方的 VIP 0 現貨吃單範例計算，如果整筆手續費都以 BITO 支付並享八折，有效費率為 0.2% × 0.8 = 0.16%（`0.0016`）。此時成交 NT$250 的手續費約等值 NT$0.40。[BitoPro 官方 VIP 0 折抵試算](https://support.bitopro.com/hc/zh-tw/articles/360022494292) · [BitoPro USDT 手續費問答（Q2）](https://support.bitopro.com/hc/zh-tw/articles/58179949114905)
+- MAX 一般吃單若全額以 MAX Token 支付，七折後費率為 0.16% × 0.7 = 0.112%（`0.00112`）。有效費率越低，達到同一費用目標所需的成交額越高。[MAX 費率與折抵](https://support.maicoin.com/zh-TW/support/solutions/articles/32000026028)
+- Dashboard 按幣種列出每筆成交的實收手續費。能算出整筆台幣參考金額時，一併顯示金額及其與 NT$0.50 門檻的關係。以成交均價折算 USDT 的金額屬於估值。實際票面金額以電子發票為準，歷史發票狀態依人工或載具核對結果更新。
 - 成交不等於開票，開票也不等於一定可兌獎。0 元發票不可兌獎；不合常規交易取得大量小額發票可能不予給獎或追回獎金。[統一發票給獎辦法第 11、15 條](https://law-out.mof.gov.tw/LawContent.aspx?id=FL006085)
 
 官方費率：[BitoPro](https://www.bitopro.com/ns/en-US/fees)、[MAX](https://support.maicoin.com/en/support/solutions/articles/32000026028-what-are-the-trading-fees-on-max-)。

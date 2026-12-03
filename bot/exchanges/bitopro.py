@@ -13,7 +13,7 @@ from bot.models import decimal_text
 from bot.fees import fee_amount, fee_fields
 from bot.trading import choose_trade_side, fee_target_quantity, quantity_step
 
-from .base import ExchangeAdapter
+from .base import ExchangeAdapter, positive_decimal
 
 
 class BitoProAdapter(ExchangeAdapter):
@@ -171,9 +171,9 @@ class BitoProAdapter(ExchangeAdapter):
         action = str(trade.get("action", "")).lower()
         side = action if action in {"buy", "sell"} else "none"
         filled = Decimal(str(trade.get("baseAmount", "0")))
-        quote = Decimal(str(trade.get("quoteAmount", "0")))
-        price = Decimal(str(trade.get("price", "0")))
-        if not price and filled > 0:
+        quote = positive_decimal(trade.get("quoteAmount"))
+        price = positive_decimal(trade.get("price"))
+        if price is None and quote is not None and filled > 0:
             price = quote / filled
         fees = self._fee_fields(trade, source="trade", complete=False)
         # A history row is a fill, not necessarily the whole order. Prefer the
@@ -186,8 +186,9 @@ class BitoProAdapter(ExchangeAdapter):
                 )
                 order_filled = Decimal(str(detail.get("executedAmount", "0")))
                 if order_filled >= filled:
+                    fallback_price = price if order_filled == filled else None
+                    price = positive_decimal(detail.get("avgExecutionPrice")) or fallback_price
                     filled = order_filled
-                    price = Decimal(str(detail.get("avgExecutionPrice", "0"))) or price
                     fees = self._fee_fields(
                         detail, complete=Decimal(str(detail.get("remainingAmount", "1"))) <= 0
                         or int(detail.get("status", -1)) in {2, 3, 4, 6},
@@ -319,7 +320,7 @@ class BitoProAdapter(ExchangeAdapter):
                         detail, executed = final_detail, final_executed
                 except Exception:
                     pass
-            avg_price = Decimal(detail.get("avgExecutionPrice", "0")) or ask
+            avg_price = positive_decimal(detail.get("avgExecutionPrice"))
             status = "filled" if executed >= target else "partial" if executed > 0 else "failed"
             return self.base_result(
                 status=status,
@@ -418,8 +419,8 @@ class BitoProAdapter(ExchangeAdapter):
             except Exception:
                 pass  # Keep the confirmed fill even if final fee lookup fails.
 
-        avg_price = Decimal(detail.get("avgExecutionPrice", "0")) or ask
-        estimated_fee = executed * avg_price * self.fee_rate
+        avg_price = positive_decimal(detail.get("avgExecutionPrice"))
+        estimated_fee = executed * (avg_price or ask) * self.fee_rate
         if executed >= target:
             status = "filled"
             message = "訂單已全數成交；等待電子發票開立通知"

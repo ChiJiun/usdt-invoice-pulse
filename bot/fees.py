@@ -41,3 +41,51 @@ def fee_fields(
         "fee_complete": complete,
         "fee_source": source,
     }
+
+
+def _invoice_fee_basis(event: dict[str, Any]) -> tuple[Decimal | None, str | None]:
+    if event.get("exchange") == "max" and event.get("execution_type") == "convert":
+        reported = fee_amount(event.get("actual_fee_twd"))
+        if reported is not None and reported >= 0:
+            return reported, None
+
+    rows = event.get("actual_fees")
+    if rows is None or rows == []:
+        complete = event.get("fee_complete", True) is True
+        rows = [{"amount": event.get("actual_fee"), "currency": event.get("fee_currency")}]
+    elif isinstance(rows, list):
+        complete = event.get("fee_complete") is True
+    else:
+        return None, "pending"
+
+    total = Decimal("0")
+    price = fee_amount(event.get("avg_price_twd"))
+    for row in rows:
+        if not isinstance(row, dict):
+            complete = False
+            continue
+        amount = fee_amount(row.get("amount"))
+        currency = str(row.get("currency") or "").strip().lower()
+        if currency in ("bito", "max"):
+            return None, "pending_platform_token"
+        if amount is None or amount < 0:
+            complete = False
+        elif currency == "twd":
+            total += amount
+        elif currency == "usdt" and price is not None and price > 0:
+            total += amount * price
+        else:
+            complete = False
+    return (total, None) if complete else (None, "pending")
+
+
+def invoice_fee_fields(event: dict[str, Any]) -> dict[str, str | None]:
+    """Compare the recorded fee with the threshold before display rounding."""
+    amount = None
+    status = None
+    if (event.get("exchange") in ("bitopro", "max") and event.get("mode") == "live"
+            and event.get("status") in ("filled", "partial")):
+        amount, status = _invoice_fee_basis(event)
+        if amount is not None:
+            status = "reached" if amount >= Decimal("0.50") else "below"
+    return {"invoice_fee_status": status, "invoice_fee_reference_twd": decimal_text(amount)}

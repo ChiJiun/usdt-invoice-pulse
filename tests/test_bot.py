@@ -17,7 +17,7 @@ from bot.exchanges.bitopro import BitoProAdapter
 from bot.exchanges.max_exchange import MaxAdapter
 from bot.fees import fee_amount, fee_fields
 from bot.runner import (
-    TAIPEI, existing_live_record, make_duplicate_result, normalize_invoice_records,
+    TAIPEI, existing_live_record, main, make_duplicate_result, normalize_invoice_records,
     parse_args, read_json, refreshed_exchange_status, run_all, safe_public_url, write_json,
 )
 from bot.trading import choose_trade_side, fee_quote_target, fee_target_quantity
@@ -355,6 +355,53 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result.side, "sell")
         self.assertFalse(any(method == "POST" for method, _ in http.calls))
 
+    def test_live_fee_estimate_can_use_quote_without_publishing_it_as_fill_price(self):
+        class MissingAverageHttp(FakeHttp):
+            def request_json(self, method, url, **kwargs):
+                response = super().request_json(method, url, **kwargs)
+                if isinstance(response, dict):
+                    response.pop("avgExecutionPrice", None)
+                    if "avg_price" in response:
+                        response["avg_price"] = "0"
+                return response
+
+        for adapter in (BitoProAdapter, MaxAdapter):
+            with self.subTest(adapter=adapter.name):
+                http = MissingAverageHttp()
+                with patch("bot.exchanges.bitopro.time.sleep"):
+                    result = adapter(live_settings(), http).run(live=True)
+                self.assertEqual(result.status, "filled")
+                self.assertIsNone(result.avg_price_twd)
+                self.assertGreater(result.estimated_fee_twd, 0)
+                self.assertEqual(sum(method == "POST" for method, _ in http.calls), 1)
+
+        http = FakeHttp(bito_orders=[{
+            "action": "SELL", "executedAmount": "1", "remainingAmount": "0",
+        }])
+        recovered = self.run_bito(http)
+        self.assertIsNone(recovered.avg_price_twd)
+        self.assertEqual(recovered.filled_usdt, Decimal("1"))
+        self.assertFalse(any(method == "POST" for method, _ in http.calls))
+
+    def test_recovered_order_needs_quote_for_all_of_its_volume(self):
+        bito = BitoProAdapter(live_settings(), FakeHttp(order_details={"old": {
+            "executedAmount": "8", "remainingAmount": "0", "fee": "0.016", "feeSymbol": "usdt",
+        }}))
+        bito_result = bito._existing_trade_result({
+            "orderId": "old", "baseAmount": "1", "price": "32", "action": "BUY",
+        })
+        max_adapter = MaxAdapter(live_settings(), FakeHttp(fee_rows=[
+            {"volume": "1", "funds": "32", "fee": "0.002", "fee_currency": "usdt"},
+            {"volume": "7", "fee": "0.014", "fee_currency": "usdt"},
+        ]))
+        max_result = max_adapter._spot_trade_result({
+            "order_id": 42, "volume": "1", "price": "32", "side": "bid",
+        })
+        for result in (bito_result, max_result):
+            self.assertIsNone(result.avg_price_twd)
+            self.assertEqual(result.filled_usdt, Decimal("8"))
+            self.assertEqual(result.actual_fee, Decimal("0.016"))
+
     def test_max_funded_buy_is_ioc_with_price_cap_and_one_twd_fee_target(self):
         http = FakeHttp()
         result = MaxAdapter(live_settings(), http).run(live=True)
@@ -461,6 +508,53 @@ class DashboardPolicyTests(unittest.TestCase):
         with patch("bot.runner.BitoProAdapter") as constructor, self.assertRaises(ValueError):
             run_all(settings(), live=True)
         constructor.assert_not_called()
+
+    def test_dashboard_publishes_fee_assessments_for_new_and_carried_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            configured = self.configured(directory)
+            write_json(configured.dashboard_path, {"events": [{
+                "id": "old-max", "date": "2024-05-01", "exchange": "max",
+                "mode": "live", "status": "filled", "execution_type": "spot",
+                "actual_fee": "0.01", "fee_currency": "usdt", "avg_price_twd": "32.25",
+            }]})
+            http = FakeHttp(fee="0.51", fee_currency="twd")
+            with patch("bot.runner.BitoProAdapter", return_value=BitoProAdapter(configured, http)), patch(
+                "bot.exchanges.bitopro.time.sleep"
+            ):
+                report = run_all(configured, live=True)
+            persisted = read_json(configured.dashboard_path, {})["events"]
+            self.assertEqual(persisted, report["events"])
+            self.assertEqual(
+                {event["exchange"]: (event["invoice_fee_status"], event["invoice_fee_reference_twd"])
+                 for event in persisted},
+                {"bitopro": ("reached", "0.51"), "max": ("below", "0.3225")},
+            )
+
+    def test_refresh_recalculates_stale_fee_assessments_in_saved_dashboard(self):
+        with tempfile.TemporaryDirectory() as directory:
+            configured = self.configured(directory)
+            stale = {
+                "exchange": "bitopro", "date": "2024-05-01", "mode": "live", "status": "filled",
+                "invoice_fee_status": "reached", "invoice_fee_reference_twd": "1",
+            }
+            write_json(configured.dashboard_path, {"events": [
+                {**stale, "id": "no-fee", "estimated_fee_twd": "2"},
+                {**stale, "id": "token", "date": "2024-05-02", "fee_complete": True,
+                 "actual_fees": [{"amount": "0.7", "currency": "bito"}]},
+                {**stale, "id": "skipped", "date": "2024-05-03", "status": "skipped"},
+            ]})
+            with patch("bot.runner.Settings.from_env", return_value=configured), patch(
+                "bot.http.HttpClient.request_json"
+            ) as request, patch("builtins.print"):
+                self.assertEqual(main(["--refresh"]), 0)
+            request.assert_not_called()
+            persisted = read_json(configured.dashboard_path, {})["events"]
+            self.assertEqual(
+                {event["id"]: (event["invoice_fee_status"], event["invoice_fee_reference_twd"])
+                 for event in persisted},
+                {"no-fee": ("pending", None), "token": ("pending_platform_token", None),
+                 "skipped": (None, None)},
+            )
 
     def test_disabled_max_keeps_history_and_never_calls_private_api(self):
         with tempfile.TemporaryDirectory() as directory:
