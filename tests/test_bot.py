@@ -355,6 +355,53 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result.side, "sell")
         self.assertFalse(any(method == "POST" for method, _ in http.calls))
 
+    def test_live_fee_estimate_can_use_quote_without_publishing_it_as_fill_price(self):
+        class MissingAverageHttp(FakeHttp):
+            def request_json(self, method, url, **kwargs):
+                response = super().request_json(method, url, **kwargs)
+                if isinstance(response, dict):
+                    response.pop("avgExecutionPrice", None)
+                    if "avg_price" in response:
+                        response["avg_price"] = "0"
+                return response
+
+        for adapter in (BitoProAdapter, MaxAdapter):
+            with self.subTest(adapter=adapter.name):
+                http = MissingAverageHttp()
+                with patch("bot.exchanges.bitopro.time.sleep"):
+                    result = adapter(live_settings(), http).run(live=True)
+                self.assertEqual(result.status, "filled")
+                self.assertIsNone(result.avg_price_twd)
+                self.assertGreater(result.estimated_fee_twd, 0)
+                self.assertEqual(sum(method == "POST" for method, _ in http.calls), 1)
+
+        http = FakeHttp(bito_orders=[{
+            "action": "SELL", "executedAmount": "1", "remainingAmount": "0",
+        }])
+        recovered = self.run_bito(http)
+        self.assertIsNone(recovered.avg_price_twd)
+        self.assertEqual(recovered.filled_usdt, Decimal("1"))
+        self.assertFalse(any(method == "POST" for method, _ in http.calls))
+
+    def test_recovered_order_needs_quote_for_all_of_its_volume(self):
+        bito = BitoProAdapter(live_settings(), FakeHttp(order_details={"old": {
+            "executedAmount": "8", "remainingAmount": "0", "fee": "0.016", "feeSymbol": "usdt",
+        }}))
+        bito_result = bito._existing_trade_result({
+            "orderId": "old", "baseAmount": "1", "price": "32", "action": "BUY",
+        })
+        max_adapter = MaxAdapter(live_settings(), FakeHttp(fee_rows=[
+            {"volume": "1", "funds": "32", "fee": "0.002", "fee_currency": "usdt"},
+            {"volume": "7", "fee": "0.014", "fee_currency": "usdt"},
+        ]))
+        max_result = max_adapter._spot_trade_result({
+            "order_id": 42, "volume": "1", "price": "32", "side": "bid",
+        })
+        for result in (bito_result, max_result):
+            self.assertIsNone(result.avg_price_twd)
+            self.assertEqual(result.filled_usdt, Decimal("8"))
+            self.assertEqual(result.actual_fee, Decimal("0.016"))
+
     def test_max_funded_buy_is_ioc_with_price_cap_and_one_twd_fee_target(self):
         http = FakeHttp()
         result = MaxAdapter(live_settings(), http).run(live=True)

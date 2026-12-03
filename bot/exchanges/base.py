@@ -6,12 +6,18 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from bot.config import Settings
+from bot.fees import fee_amount
 from bot.http import HttpClient
 from bot.models import RunResult
 from bot.trading import fee_quote_target
 
 
 TAIPEI = ZoneInfo("Asia/Taipei")
+
+
+def positive_decimal(value: object) -> Decimal | None:
+    amount = fee_amount(value)
+    return amount if amount is not None and amount > 0 else None
 
 
 class ExchangeAdapter(ABC):
