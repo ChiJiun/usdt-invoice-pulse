@@ -3199,6 +3199,28 @@
         "fee_source": "order",
         "actual_fee_twd": null
       }
+    },
+    "2026-12-20": {
+      "bitopro": {
+        "status": "filled",
+        "side": "sell",
+        "execution_type": "spot",
+        "filled_usdt": "7.5852",
+        "avg_price_twd": "33.125",
+        "fee_target_twd": "0.5",
+        "estimated_fee_twd": "0.5025195",
+        "actual_fee": "0.5025195",
+        "fee_currency": "twd",
+        "actual_fees": [
+          {
+            "amount": "0.5025195",
+            "currency": "twd"
+          }
+        ],
+        "fee_complete": true,
+        "fee_source": "order",
+        "actual_fee_twd": null
+      }
     }
   },
   "max_test_attempts": {
