@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T15:35:27+08:00",
-  "local_date": "2026-12-22",
+  "generated_at": "2026-12-23T15:17:49+08:00",
+  "local_date": "2026-12-23",
   "timezone": "Asia/Taipei",
   "mode": "live",
   "strategy": "fee_target",
@@ -8,7 +8,7 @@
     "exchanges_total": 2,
     "target_eligible": 2,
     "pending_invoice_checks": 115,
-    "total_filled_usdt": "1357.8738",
+    "total_filled_usdt": "1357.5487",
     "today_trades": 1,
     "yesterday_invoices_issued": 0
   },
@@ -20,7 +20,7 @@
       "accent": "#2f6bff",
       "minimum_usdt": "1",
       "minimum_twd": null,
-      "planned_usdt": "7.5829",
+      "planned_usdt": "7.5813",
       "fee_target_twd": "0.5",
       "fee_rate": "0.002",
       "turnover_target_twd": "250",
@@ -51,6 +51,63 @@
     }
   ],
   "events": [
+    {
+      "exchange": "bitopro",
+      "exchange_name": "BitoPro",
+      "status": "filled",
+      "side": "buy",
+      "execution_type": "spot",
+      "requested_usdt": "7.5813",
+      "filled_usdt": "7.5813",
+      "avg_price_twd": "33.146",
+      "invoice_status": "pending_confirmation",
+      "message": "買入：訂單已全數成交；等待電子發票開立通知",
+      "mode": "live",
+      "occurred_at": "2026-12-23T15:17:55+08:00",
+      "fee_target_twd": "0.5",
+      "estimated_fee_twd": "0.5025795396",
+      "actual_fee": "0.0151626",
+      "fee_currency": "usdt",
+      "actual_fees": [
+        {
+          "amount": "0.0151626",
+          "currency": "usdt"
+        }
+      ],
+      "fee_complete": true,
+      "fee_source": "order",
+      "actual_fee_twd": null,
+      "id": "b77a096fbc0e17ba",
+      "date": "2026-12-23",
+      "invoice_fee_status": "reached",
+      "invoice_fee_reference_twd": "0.5025795396"
+    },
+    {
+      "exchange": "max",
+      "exchange_name": "MAX Exchange",
+      "status": "skipped",
+      "side": "none",
+      "execution_type": "none",
+      "requested_usdt": "18.96",
+      "filled_usdt": "0",
+      "avg_price_twd": null,
+      "invoice_status": "not_applicable",
+      "message": "MAX 只買入：可用 TWD 505.037536 元，計畫需約 632.40 元（含價格與費用緩衝）；本日略過，不賣 USDT、不閃兌",
+      "mode": "live",
+      "occurred_at": "2026-12-23T15:17:57+08:00",
+      "fee_target_twd": "1",
+      "estimated_fee_twd": null,
+      "actual_fee": null,
+      "fee_currency": null,
+      "actual_fees": [],
+      "fee_complete": false,
+      "fee_source": null,
+      "actual_fee_twd": null,
+      "id": "807b38dd308b4b76",
+      "date": "2026-12-23",
+      "invoice_fee_status": null,
+      "invoice_fee_reference_twd": null
+    },
     {
       "exchange": "bitopro",
       "exchange_name": "BitoPro",
@@ -5252,72 +5309,11 @@
       "date": "2026-09-22",
       "invoice_fee_status": null,
       "invoice_fee_reference_twd": null
-    },
-    {
-      "exchange": "bitopro",
-      "exchange_name": "BitoPro",
-      "status": "filled",
-      "side": "sell",
-      "execution_type": "spot",
-      "requested_usdt": "7.9064",
-      "filled_usdt": "7.9064",
-      "avg_price_twd": "31.77500001",
-      "invoice_status": "pending_confirmation",
-      "message": "賣出：訂單已全數成交；等待電子發票開立通知",
-      "mode": "live",
-      "occurred_at": "2026-09-21T14:24:59+08:00",
-      "fee_target_twd": "0.5",
-      "estimated_fee_twd": "0.502451720158128",
-      "actual_fee": null,
-      "fee_currency": null,
-      "actual_fees": [
-        {
-          "amount": "0.00000013",
-          "currency": "bito"
-        },
-        {
-          "amount": "0.50245096",
-          "currency": "twd"
-        }
-      ],
-      "fee_complete": true,
-      "fee_source": "order",
-      "actual_fee_twd": null,
-      "id": "f88f1693a126e00a",
-      "date": "2026-09-21",
-      "invoice_fee_status": "pending_platform_token",
-      "invoice_fee_reference_twd": null
-    },
-    {
-      "exchange": "max",
-      "exchange_name": "MAX Exchange",
-      "status": "skipped",
-      "side": "none",
-      "execution_type": "none",
-      "requested_usdt": "19.79",
-      "filled_usdt": "0",
-      "avg_price_twd": null,
-      "invoice_status": "not_applicable",
-      "message": "MAX 只買入：可用 TWD 330.585736 元，計畫需約 632.42 元（含價格與費用緩衝）；本日略過，不賣 USDT、不閃兌",
-      "mode": "live",
-      "occurred_at": "2026-09-21T14:25:00+08:00",
-      "fee_target_twd": "1",
-      "estimated_fee_twd": null,
-      "actual_fee": null,
-      "fee_currency": null,
-      "actual_fees": [],
-      "fee_complete": false,
-      "fee_source": null,
-      "actual_fee_twd": null,
-      "id": "b0088bb0db9c34ea",
-      "date": "2026-09-21",
-      "invoice_fee_status": null,
-      "invoice_fee_reference_twd": null
     }
   ],
   "daily_status": {
-    "today_date": "2026-12-22",
-    "yesterday_date": "2026-12-21",
+    "today_date": "2026-12-23",
+    "yesterday_date": "2026-12-22",
     "exchanges": [
       {
         "exchange": "bitopro",
@@ -5326,10 +5322,10 @@
         "accent": "#2f6bff",
         "today_trade": {
           "status": "filled",
-          "side": "sell",
+          "side": "buy",
           "execution_type": "spot",
-          "filled_usdt": "7.5829",
-          "message": "賣出：訂單已全數成交；等待電子發票開立通知",
+          "filled_usdt": "7.5813",
+          "message": "買入：訂單已全數成交；等待電子發票開立通知",
           "source": "live_record"
         },
         "yesterday_invoice": {
@@ -5353,7 +5349,7 @@
           "side": "none",
           "execution_type": "none",
           "filled_usdt": "0",
-          "message": "MAX 只買入：可用 TWD 505.037536 元，計畫需約 632.42 元（含價格與費用緩衝）；本日略過，不賣 USDT、不閃兌",
+          "message": "MAX 只買入：可用 TWD 505.037536 元，計畫需約 632.40 元（含價格與費用緩衝）；本日略過，不賣 USDT、不閃兌",
           "source": "live_record"
         },
         "yesterday_invoice": {
