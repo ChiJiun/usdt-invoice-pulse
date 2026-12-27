@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-26T15:19:19+08:00",
-  "local_date": "2026-12-26",
+  "generated_at": "2026-12-27T15:18:38+08:00",
+  "local_date": "2026-12-27",
   "timezone": "Asia/Taipei",
   "mode": "live",
   "strategy": "fee_target",
   "summary": {
     "exchanges_total": 2,
     "target_eligible": 2,
-    "pending_invoice_checks": 116,
-    "total_filled_usdt": "1375.5906",
+    "pending_invoice_checks": 117,
+    "total_filled_usdt": "1394.3047",
     "today_trades": 2,
     "yesterday_invoices_issued": 0
   },
@@ -20,7 +20,7 @@
       "accent": "#2f6bff",
       "minimum_usdt": "1",
       "minimum_twd": null,
-      "planned_usdt": "7.5866",
+      "planned_usdt": "7.5908",
       "fee_target_twd": "0.5",
       "fee_rate": "0.002",
       "turnover_target_twd": "250",
@@ -42,7 +42,7 @@
       "fee_rate": "0.0016",
       "turnover_target_twd": "625",
       "trade_policy": "buy_only",
-      "planned_usdt": "18.97",
+      "planned_usdt": "18.98",
       "convert_supported": false,
       "target_eligible": true,
       "today_status": "filled",
@@ -51,6 +51,68 @@
     }
   ],
   "events": [
+    {
+      "exchange": "bitopro",
+      "exchange_name": "BitoPro",
+      "status": "filled",
+      "side": "buy",
+      "execution_type": "spot",
+      "requested_usdt": "7.5908",
+      "filled_usdt": "7.5908",
+      "avg_price_twd": "33.107",
+      "invoice_status": "pending_confirmation",
+      "message": "買入：訂單已全數成交；等待電子發票開立通知",
+      "mode": "live",
+      "occurred_at": "2026-12-27T15:18:43+08:00",
+      "fee_target_twd": "0.5",
+      "estimated_fee_twd": "0.5026172312",
+      "actual_fee": "0.0151816",
+      "fee_currency": "usdt",
+      "actual_fees": [
+        {
+          "amount": "0.0151816",
+          "currency": "usdt"
+        }
+      ],
+      "fee_complete": true,
+      "fee_source": "order",
+      "actual_fee_twd": null,
+      "id": "95f50a88b44b8d17",
+      "date": "2026-12-27",
+      "invoice_fee_status": "reached",
+      "invoice_fee_reference_twd": "0.5026172312"
+    },
+    {
+      "exchange": "max",
+      "exchange_name": "MAX Exchange",
+      "status": "filled",
+      "side": "buy",
+      "execution_type": "spot",
+      "requested_usdt": "18.98",
+      "filled_usdt": "18.98",
+      "avg_price_twd": "33.10100105374077976817702845",
+      "invoice_status": "pending_confirmation",
+      "message": "買入已全數成交；發票待實際開立確認",
+      "mode": "live",
+      "occurred_at": "2026-12-27T15:19:00+08:00",
+      "fee_target_twd": "1",
+      "estimated_fee_twd": "1.0052112",
+      "actual_fee": "0.030368",
+      "fee_currency": "usdt",
+      "actual_fees": [
+        {
+          "amount": "0.030368",
+          "currency": "usdt"
+        }
+      ],
+      "fee_complete": true,
+      "fee_source": "order_trades",
+      "actual_fee_twd": null,
+      "id": "98faa1c4396e3599",
+      "date": "2026-12-27",
+      "invoice_fee_status": "reached",
+      "invoice_fee_reference_twd": "1.0052112"
+    },
     {
       "exchange": "bitopro",
       "exchange_name": "BitoPro",
@@ -5257,68 +5319,11 @@
       "date": "2026-09-26",
       "invoice_fee_status": null,
       "invoice_fee_reference_twd": null
-    },
-    {
-      "exchange": "bitopro",
-      "exchange_name": "BitoPro",
-      "status": "filled",
-      "side": "sell",
-      "execution_type": "spot",
-      "requested_usdt": "7.8567",
-      "filled_usdt": "7.8567",
-      "avg_price_twd": "31.98",
-      "invoice_status": "pending_confirmation",
-      "message": "賣出：訂單已全數成交；等待電子發票開立通知",
-      "mode": "live",
-      "occurred_at": "2026-09-25T14:10:43+08:00",
-      "fee_target_twd": "0.5",
-      "estimated_fee_twd": "0.502514532",
-      "actual_fee": "0.50251454",
-      "fee_currency": "twd",
-      "actual_fees": [
-        {
-          "amount": "0.50251454",
-          "currency": "twd"
-        }
-      ],
-      "fee_complete": true,
-      "fee_source": "order",
-      "actual_fee_twd": null,
-      "id": "40014d6de496fe1c",
-      "date": "2026-09-25",
-      "invoice_fee_status": "reached",
-      "invoice_fee_reference_twd": "0.50251454"
-    },
-    {
-      "exchange": "max",
-      "exchange_name": "MAX Exchange",
-      "status": "skipped",
-      "side": "none",
-      "execution_type": "none",
-      "requested_usdt": "19.64",
-      "filled_usdt": "0",
-      "avg_price_twd": null,
-      "invoice_status": "not_applicable",
-      "message": "MAX 只買入：可用 TWD 330.585736 元，計畫需約 632.34 元（含價格與費用緩衝）；本日略過，不賣 USDT、不閃兌",
-      "mode": "live",
-      "occurred_at": "2026-09-25T14:10:45+08:00",
-      "fee_target_twd": "1",
-      "estimated_fee_twd": null,
-      "actual_fee": null,
-      "fee_currency": null,
-      "actual_fees": [],
-      "fee_complete": false,
-      "fee_source": null,
-      "actual_fee_twd": null,
-      "id": "c563d5701c35c1d0",
-      "date": "2026-09-25",
-      "invoice_fee_status": null,
-      "invoice_fee_reference_twd": null
     }
   ],
   "daily_status": {
-    "today_date": "2026-12-26",
-    "yesterday_date": "2026-12-25",
+    "today_date": "2026-12-27",
+    "yesterday_date": "2026-12-26",
     "exchanges": [
       {
         "exchange": "bitopro",
@@ -5327,10 +5332,10 @@
         "accent": "#2f6bff",
         "today_trade": {
           "status": "filled",
-          "side": "sell",
+          "side": "buy",
           "execution_type": "spot",
-          "filled_usdt": "7.5866",
-          "message": "賣出：訂單已全數成交；等待電子發票開立通知",
+          "filled_usdt": "7.5908",
+          "message": "買入：訂單已全數成交；等待電子發票開立通知",
           "source": "live_record"
         },
         "yesterday_invoice": {
@@ -5353,19 +5358,19 @@
           "status": "filled",
           "side": "buy",
           "execution_type": "spot",
-          "filled_usdt": "18.97",
+          "filled_usdt": "18.98",
           "message": "買入已全數成交；發票待實際開立確認",
           "source": "live_record"
         },
         "yesterday_invoice": {
-          "status": "not_applicable",
+          "status": "pending_confirmation",
           "checked_at": null,
           "issued_date": null,
           "amount_twd": null,
           "masked_number": null,
           "detail_url": null,
           "lookup_url": "https://support.maicoin.com/zh-TW/support/solutions/articles/32000026066",
-          "note": "昨日沒有保存到正式成交紀錄"
+          "note": "昨日有正式成交，但交易所發票 API 不可用，等待 Email／載具確認"
         }
       }
     ]
